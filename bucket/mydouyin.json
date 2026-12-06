@@ -1,0 +1,74 @@
+{
+    "version": "0.2.89",
+    "description": "Native multi-platform video desktop client",
+    "homepage": "https://github.com/margbug01/MyDouyin",
+    "license": "Apache-2.0",
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/margbug01/MyDouyin/releases/download/v0.2.89/MyDouyin.exe",
+            "hash": "2ae75e55461330911ead5b42b9b6a35a6f737a57532627ced714ca30caa11909"
+        }
+    },
+    "pre_install": [
+        "if ($global) { throw 'Install MyDouyin per-user, without -g.' }",
+        "if (Get-Process -Name MyDouyin -ErrorAction SilentlyContinue) { throw 'Close MyDouyin first.' }",
+        "foreach ($name in @('Douyin', 'TikTok', 'mydouyin')) {",
+        "    $link = Join-Path $env:APPDATA $name",
+        "    $target = [IO.Path]::GetFullPath((Join-Path $persist_dir $name))",
+        "    $item = Get-Item -LiteralPath $link -Force -ErrorAction SilentlyContinue",
+        "    if ($item -and ($item.LinkType -ne 'Junction' -or @($item.Target) -notcontains $target)) {",
+        "        throw \"Existing data or unrelated link at $link. Back up and migrate it to $target first.\"",
+        "    }",
+        "}"
+    ],
+    "bin": "MyDouyin.exe",
+    "shortcuts": [
+        [
+            "MyDouyin.exe",
+            "MyDouyin"
+        ]
+    ],
+    "persist": [
+        "Douyin",
+        "TikTok",
+        "mydouyin"
+    ],
+    "post_install": [
+        "foreach ($name in @('Douyin', 'TikTok', 'mydouyin')) {",
+        "    $link = Join-Path $env:APPDATA $name",
+        "    $target = [IO.Path]::GetFullPath((Join-Path $persist_dir $name))",
+        "    $item = Get-Item -LiteralPath $link -Force -ErrorAction SilentlyContinue",
+        "    if ($item) {",
+        "        if ($item.LinkType -ne 'Junction' -or @($item.Target) -notcontains $target) { throw \"Unexpected existing path: $link\" }",
+        "        continue",
+        "    }",
+        "    New-Item -ItemType Junction -Path $link -Target $target -ErrorAction Stop | Out-Null",
+        "}"
+    ],
+    "pre_uninstall": [
+        "if (Get-Process -Name MyDouyin -ErrorAction SilentlyContinue) { throw 'Close MyDouyin first.' }",
+        "if ($cmd -eq 'uninstall') {",
+        "    foreach ($name in @('Douyin', 'TikTok', 'mydouyin')) {",
+        "        $link = Join-Path $env:APPDATA $name",
+        "        $target = [IO.Path]::GetFullPath((Join-Path $persist_dir $name))",
+        "        $item = Get-Item -LiteralPath $link -Force -ErrorAction SilentlyContinue",
+        "        if ($item -and $item.LinkType -eq 'Junction' -and @($item.Target) -contains $target) {",
+        "            [IO.Directory]::Delete($link)",
+        "        }",
+        "    }",
+        "}"
+    ],
+    "checkver": "github",
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/margbug01/MyDouyin/releases/download/v$version/MyDouyin.exe"
+            }
+        }
+    },
+    "notes": [
+        "AppData junctions point into Scoop's persist directory.",
+        "Use Scoop to update; avoid the built-in updater.",
+        "Close MyDouyin before upgrading or uninstalling."
+    ]
+}
