@@ -1,12 +1,12 @@
 {
-    "version": "0.3.34",
+    "version": "0.3.35",
     "description": "Native multi-platform video desktop client",
     "homepage": "https://github.com/margbug01/MyDouyin",
     "license": "Apache-2.0",
     "architecture": {
         "64bit": {
-            "url": "https://github.com/margbug01/MyDouyin/releases/download/v0.3.34/MyDouyin.exe",
-            "hash": "7ce5d89a8c14664099df472801f708861f097c5d45fee48cf770a03bae076326"
+            "url": "https://github.com/margbug01/MyDouyin/releases/download/v0.3.35/MyDouyin.exe",
+            "hash": "deefcbc724d1ace6e2ce044bb15f122e52e8563970790704f1e9c92bc9d2a272"
         }
     },
     "pre_install": [
