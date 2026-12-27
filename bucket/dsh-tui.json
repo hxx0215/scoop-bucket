@@ -1,0 +1,112 @@
+{
+    "version": "0.22.1",
+    "description": "Terminal user interface for DeepSeek Harness",
+    "homepage": "https://github.com/ccch1mneyyy/dsh-TUI",
+    "license": "MIT",
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/ccch1mneyyy/dsh-TUI/releases/download/v0.22.1/dsh-tui-setup-win-x64.exe#/setup.7z",
+            "hash": "169eff70cea618ebe776e8f06053ea87279dcdfb566e8c77b474a0c89f8e7947"
+        }
+    },
+    "extract_to": "setup",
+    "pre_install": [
+        "$ErrorActionPreference = 'Stop'",
+        "if ($global) { throw 'Install dsh-tui per-user, without -g.' }",
+        "$link = Join-Path $env:USERPROFILE '.dsh-tui'",
+        "$item = Get-Item -LiteralPath $link -Force -ErrorAction SilentlyContinue",
+        "if ($item -and ($item.LinkType -ne 'Junction' -or @($item.Target) -notcontains \"$persist_dir\\tui\")) {",
+        "    throw \"Existing data or unrelated link at $link. Back up and migrate it to $persist_dir\\tui first.\"",
+        "}",
+        "$profileDir = \"$persist_dir\\dsh\\profiles\\dsh-tui\"",
+        "$pkg = \"$profileDir\\node_modules\\@deepseek-harness-tui\\dsh-tui\"",
+        "if (Get-Item -LiteralPath $pkg -Force -ErrorAction SilentlyContinue) { throw \"Unexpected existing package at $pkg.\" }",
+        "# Use the bundled extractor and profile defaults without running the NSIS installer.",
+        "$engine = Join-Path $dir 'setup\\$PLUGINSDIR\\engine'",
+        "$stage = Get-Item -Path \"$dir\\setup\\*\\_stage_tui\"",
+        "@'",
+        "import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'",
+        "import { join } from 'node:path'",
+        "import { extractArchives, COMPONENTS } from './archive.mjs'",
+        "import { mergeProfile } from './policy.mjs'",
+        "const [root, stage, profile] = process.argv.slice(2)",
+        "const metadata = JSON.parse(readFileSync(join(import.meta.dirname, 'metadata.json'), 'utf8'))",
+        "await extractArchives({ metadata, stage, selected: COMPONENTS, payload: join(root, 'runtime'), roots: [root] })",
+        "mkdirSync(profile, { recursive: true })",
+        "const manifest = join(profile, 'package.json')",
+        "const existing = existsSync(manifest) ? JSON.parse(readFileSync(manifest, 'utf8')) : undefined",
+        "writeFileSync(manifest, JSON.stringify(mergeProfile(existing, metadata.tuiVersion), null, 2) + '\\n')",
+        "const patch = join(profile, 'cordis.patch.yml')",
+        "if (!existsSync(patch)) writeFileSync(patch, '[]\\n')",
+        "const workspace = join(profile, 'pnpm-workspace.yaml')",
+        "if (!existsSync(workspace)) writeFileSync(workspace, 'packages:\\n  - .\\n\\nnodeLinker: hoisted\\nautoInstallPeers: false\\n')",
+        "'@ | Set-Content -LiteralPath \"$engine\\scoop.mjs\" -Encoding ASCII",
+        "& \"$engine\\node.exe\" \"$engine\\scoop.mjs\" $dir $stage.FullName $profileDir",
+        "if ($LASTEXITCODE) { throw 'Failed to unpack the Windows runtime.' }",
+        "Remove-Item -LiteralPath \"$dir\\setup\" -Recurse -Force",
+        "@'",
+        "@echo off",
+        "setlocal",
+        "set \"DSH_HOME=%~dp0dsh\"",
+        "set \"NARB_NATIVE_CACHE_DIR=%~dp0tui\\native-cache\"",
+        "set \"PATH=%~dp0runtime\\node;%~dp0runtime\\global;%PATH%\"",
+        "set \"DSH_TUI_UPDATE_ENGINE=0\"",
+        "set \"DSH_TUI_UPDATE_LAUNCHER=0\"",
+        "\"%~dp0runtime\\node\\node.exe\" \"%~dp0runtime\\global\\node_modules\\@deepseek-harness-tui\\dsh-tui\\bin\\dsh-tui.js\" %*",
+        "'@ | Set-Content -LiteralPath \"$dir\\dsh-tui.cmd\" -Encoding ASCII"
+    ],
+    "bin": [
+        "dsh-tui.cmd",
+        [
+            "dsh-tui.cmd",
+            "dst"
+        ]
+    ],
+    "persist": [
+        "dsh",
+        "tui"
+    ],
+    "post_install": [
+        "$ErrorActionPreference = 'Stop'",
+        "$profilePkg = \"$persist_dir\\dsh\\profiles\\dsh-tui\\node_modules\\@deepseek-harness-tui\"",
+        "[IO.Directory]::CreateDirectory($profilePkg) | Out-Null",
+        "New-Item -ItemType Junction -Path \"$profilePkg\\dsh-tui\" -Target \"$dir\\runtime\\global\\node_modules\\@deepseek-harness-tui\\dsh-tui\" | Out-Null",
+        "$link = Join-Path $env:USERPROFILE '.dsh-tui'",
+        "if (!(Test-Path -LiteralPath $link)) {",
+        "    New-Item -ItemType Junction -Path $link -Target \"$persist_dir\\tui\" | Out-Null",
+        "}"
+    ],
+    "uninstaller": {
+        "script": [
+            "$pkg = \"$persist_dir\\dsh\\profiles\\dsh-tui\\node_modules\\@deepseek-harness-tui\\dsh-tui\"",
+            "$item = Get-Item -LiteralPath $pkg -Force -ErrorAction SilentlyContinue",
+            "$runtimePkg = 'runtime\\global\\node_modules\\@deepseek-harness-tui\\dsh-tui'",
+            "$targets = @(\"$dir\\$runtimePkg\", \"$(Split-Path $dir)\\current\\$runtimePkg\")",
+            "if ($item.LinkType -eq 'Junction' -and @($item.Target)[0] -in $targets) {",
+            "    [IO.Directory]::Delete($pkg)",
+            "}",
+            "if ($cmd -eq 'uninstall') {",
+            "    $link = Join-Path $env:USERPROFILE '.dsh-tui'",
+            "    $item = Get-Item -LiteralPath $link -Force -ErrorAction SilentlyContinue",
+            "    if ($item.LinkType -eq 'Junction' -and @($item.Target) -contains \"$persist_dir\\tui\") {",
+            "        [IO.Directory]::Delete($link)",
+            "    }",
+            "}"
+        ]
+    },
+    "checkver": "github",
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/ccch1mneyyy/dsh-TUI/releases/download/v$version/dsh-tui-setup-win-x64.exe#/setup.7z"
+            }
+        },
+        "hash": {
+            "url": "$baseurl/SHA256SUMS"
+        }
+    },
+    "notes": [
+        "DSH data and TUI settings are stored under Scoop's persist directory. ~/.dsh-tui is a junction.",
+        "Use 'scoop update dsh-tui' to update the bundled runtime and TUI."
+    ]
+}
