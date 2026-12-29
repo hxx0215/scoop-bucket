@@ -1,12 +1,12 @@
 {
-    "version": "0.22.1",
+    "version": "0.22.2",
     "description": "Terminal user interface for DeepSeek Harness",
     "homepage": "https://github.com/ccch1mneyyy/dsh-TUI",
     "license": "MIT",
     "architecture": {
         "64bit": {
-            "url": "https://github.com/ccch1mneyyy/dsh-TUI/releases/download/v0.22.1/dsh-tui-setup-win-x64.exe#/setup.7z",
-            "hash": "169eff70cea618ebe776e8f06053ea87279dcdfb566e8c77b474a0c89f8e7947"
+            "url": "https://github.com/ccch1mneyyy/dsh-TUI/releases/download/v0.22.2/dsh-tui-setup-win-x64.exe#/setup.7z",
+            "hash": "330acf805fd33863eccc90ff1cb09f9702e03007a89754adbac9423db7d7b0ee"
         }
     },
     "extract_to": "setup",
